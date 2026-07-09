@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import SideBar, { type AdminView } from "@/Components/SideBar";
 import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
 import Dashboard from "./[section]/Dashboard";
 import Posts from "./[section]/Posts";
 import Categories from "./[section]/Categories";
 import EditorPicks from "./[section]/EditorPicks";
 import Users from "./[section]/Users";
+import Contact from "./[section]/Contact";
 import Settings from "./[section]/settings";
 
 type AdminProp = {
@@ -21,6 +23,7 @@ export default function Layout({ children }: AdminProp) {
   const router = useRouter();
   const { isAuthenticated, isLoading, isAdmin, user } = useAuth();
   const [activeView, setActiveView] = useState<AdminView>("dashboard");
+  const [newContactCount, setNewContactCount] = useState(0);
 
   // Redirect unauthenticated users to /login
   useEffect(() => {
@@ -31,11 +34,45 @@ export default function Layout({ children }: AdminProp) {
 
   // If a non-admin is viewing an admin-only section, snap back to a safe one
   useEffect(() => {
-    const adminOnly: AdminView[] = ["categories", "editor-picks", "users"];
+    const adminOnly: AdminView[] = ["categories", "editor-picks", "users", "contact"];
     if (!isAdmin && adminOnly.includes(activeView)) {
       setActiveView("posts");
     }
   }, [isAdmin, activeView]);
+
+  // Count how many contacts the admin hasn't seen yet. Runs on mount and
+  // then every 30 seconds so messages that arrive during a session light up
+  // the sidebar badge without a page reload.
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    const refresh = () => {
+      api
+        .listContacts()
+        .then(({ total }) => {
+          const seen = Number(localStorage.getItem("247ts_contacts_seen") ?? 0);
+          const unread = Math.max(0, total - seen);
+          setNewContactCount(unread);
+        })
+        .catch(() => {});
+    };
+
+    refresh();
+    const interval = setInterval(refresh, 30_000);
+    return () => clearInterval(interval);
+  }, [isAdmin]);
+
+  // Mark contacts as seen when the admin opens the Contact view.
+  useEffect(() => {
+    if (activeView !== "contact" || !isAdmin) return;
+    api
+      .listContacts()
+      .then(({ total }) => {
+        localStorage.setItem("247ts_contacts_seen", String(total));
+        setNewContactCount(0);
+      })
+      .catch(() => {});
+  }, [activeView, isAdmin]);
 
   // Loading or redirecting
   if (isLoading || !isAuthenticated) {
@@ -63,7 +100,11 @@ export default function Layout({ children }: AdminProp) {
 
   return (
     <div className="h-screen flex overflow-hidden bg-secondary">
-      <SideBar activeView={activeView} setActiveView={setActiveView} />
+      <SideBar
+        activeView={activeView}
+        setActiveView={setActiveView}
+        newContactCount={newContactCount}
+      />
 
       <main className="flex-1 h-screen overflow-y-auto scrollbar-hide bg-secondary">
         <div className="p-6 md:p-12">
@@ -72,6 +113,7 @@ export default function Layout({ children }: AdminProp) {
           {activeView === "categories" && isAdmin && <Categories />}
           {activeView === "editor-picks" && isAdmin && <EditorPicks />}
           {activeView === "users" && isAdmin && <Users />}
+          {activeView === "contact" && isAdmin && <Contact />}
           {activeView === "settings" && <Settings />}
         </div>
       </main>

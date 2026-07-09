@@ -119,3 +119,12 @@ export interface UpdateUserRequest {
   role?: UserRole;
   is_active?: boolean;
 }
+
+export interface ContactMessage {
+  id: number;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  created_at: string;
+}
