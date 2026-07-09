@@ -11,11 +11,17 @@ export type AdminView =
   | "categories"
   | "editor-picks"
   | "users"
+  | "contact"
   | "settings";
 
 interface SidebarProps {
   activeView: AdminView;
   setActiveView: (view: AdminView) => void;
+  /**
+   * Number of contact messages the admin hasn't looked at yet. When > 0 a
+   * count badge is shown next to the Contact item.
+   */
+  newContactCount?: number;
 }
 
 const ALL_ITEMS: { key: AdminView; label: string; adminOnly: boolean }[] = [
@@ -24,10 +30,15 @@ const ALL_ITEMS: { key: AdminView; label: string; adminOnly: boolean }[] = [
   { key: "categories", label: "Categories", adminOnly: true },
   { key: "editor-picks", label: "Editor's Picks", adminOnly: true },
   { key: "users", label: "Users", adminOnly: true },
+  { key: "contact", label: "Contact", adminOnly: true },
   { key: "settings", label: "Settings", adminOnly: false },
 ];
 
-const SideBar: React.FC<SidebarProps> = ({ activeView, setActiveView }) => {
+const SideBar: React.FC<SidebarProps> = ({
+  activeView,
+  setActiveView,
+  newContactCount = 0,
+}) => {
   const { isAdmin, logout } = useAuth();
   const items = ALL_ITEMS.filter((it) => !it.adminOnly || isAdmin);
 
@@ -48,7 +59,19 @@ const SideBar: React.FC<SidebarProps> = ({ activeView, setActiveView }) => {
                 : "text-gray-400 hover:text-white"
             }`}
           >
-            {item.label}
+            <span className="inline-flex items-center gap-2">
+              {item.label}
+              {item.key === "contact" && newContactCount > 0 && (
+                <span
+                  className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-full bg-primary text-secondary text-xs font-bold shrink-0 shadow-md animate-pulse"
+                  aria-label={`${newContactCount} unread contact message${
+                    newContactCount === 1 ? "" : "s"
+                  }`}
+                >
+                  {newContactCount > 99 ? "99+" : newContactCount}
+                </span>
+              )}
+            </span>
           </button>
         ))}
       </nav>

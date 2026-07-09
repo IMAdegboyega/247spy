@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import JoinClubButton from "./JoinClubButton";
 
 const Footer = () => {
   return (
@@ -17,9 +18,7 @@ const Footer = () => {
               className="brightness-0 invert"
             />
             <p className="text-sm text-gray-300 leading-relaxed">
-              Lorem ipsum dolor, sit amet consectetur adipisicing elit. Maxime
-              sapiente cumque quod neque aliquid blanditiis odio dolorem ipsum
-              corrupti laudantium!
+              247TechSpyware, under TORTH ENTERPRISE LLC, is a media company built to keep people informed about what matters in tech.
             </p>
           </div>
 
@@ -27,7 +26,7 @@ const Footer = () => {
           <div className="flex flex-col space-y-4">
             <h3 className="text-lg font-bold uppercase">Email Newsletter</h3>
             <p className="text-sm text-gray-300">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit.
+              Join our email list to receive the latest about the tech market directly in your inbox.
             </p>
             <div className="flex flex-col space-y-2">
               <input
@@ -46,7 +45,7 @@ const Footer = () => {
             <h3 className="text-lg font-bold uppercase">Site Links</h3>
             <nav className="flex flex-col space-y-4">
               <Link
-                href="/privacy"
+                href="/privacy-policy"
                 className="text-gray-300 hover:text-primary transition-colors"
               >
                 Privacy Policy
@@ -70,12 +69,9 @@ const Footer = () => {
           <div className="flex flex-col space-y-4">
             <h3 className="text-lg font-bold uppercase">Join Our Club</h3>
             <p className="text-sm text-gray-300">
-              Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-              Quisquam, sapiente.
+              We have created a community and tech savy people via WhatsApp. Send us an email at 247techspyware@torthent.com to join.
             </p>
-            <button className="bg-primary hover:bg-secondary hover:text-primary text-white px-6 py-2 font-semibold w-fit transition-colors">
-              Join Now
-            </button>
+            <JoinClubButton />
           </div>
         </div>
       </div>

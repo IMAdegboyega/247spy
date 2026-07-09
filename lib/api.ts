@@ -3,6 +3,7 @@
 
 import type {
   Category,
+  ContactMessage,
   CreatePostRequest,
   CreateUserRequest,
   DashboardStats,
@@ -279,6 +280,19 @@ export const api = {
       auth: false,
     }),
 
+  // Contact (public) ------------------------------------------------
+  contact: (payload: {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+  }) =>
+    request<{ message: string }>("/api/contact", {
+      method: "POST",
+      body: payload,
+      auth: false,
+    }),
+
   // Subscribers (admin) ---------------------------------------------
   listSubscribers: () =>
     request<Subscriber[]>("/api/admin/subscribers", { method: "GET" }),
@@ -286,6 +300,13 @@ export const api = {
     request<{ message: string }>(`/api/admin/subscribers/${id}`, {
       method: "DELETE",
     }),
+
+  // Contacts (admin) ------------------------------------------------
+  listContacts: () =>
+    request<{ contacts: ContactMessage[]; total: number }>(
+      "/api/admin/contacts",
+      { method: "GET" }
+    ),
 
   // Dashboard -------------------------------------------------------
   getStats: () =>
