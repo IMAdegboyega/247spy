@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { api, ApiError, buildImageUrl } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import RichTextEditor from "./RichTextEditor";
 import type {
   Category,
   CreatePostRequest,
@@ -372,15 +373,14 @@ const PostEditor: React.FC<PostEditorProps> = ({
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Post Content
           </label>
-          <textarea
+          <RichTextEditor
             value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Write your post content here. HTML tags are supported."
-            rows={14}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none font-mono text-sm"
+            onChange={setContent}
+            placeholder="Write your post here. Enter for a new paragraph, Shift+Enter for a line break."
           />
           <p className="text-xs text-gray-500 mt-1">
-            HTML formatting is supported.
+            Use the toolbar for headings, links, images, and lists. Press Enter for a
+            new paragraph, Shift+Enter for a single line break.
           </p>
         </div>
 
